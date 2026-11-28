@@ -425,6 +425,9 @@ class DecodeState(val context: Context, val settings: SettingsState) {
     private var robot: MochiEngine? = null
     private var ticker: Job? = null
     private var lastProgressAt = 0L
+    // 同一帧只自动保存一次：解码器 complete 之后再喂数据仍会回调，
+    // 没有这个标志会把同一张图反复写进相册。
+    private var frameSaved = false
     private var lastFrame: Frame? = null
     private val snrMeter = SnrMeter()
     private var lastLineCount = 0
@@ -475,6 +478,7 @@ class DecodeState(val context: Context, val settings: SettingsState) {
         if (receiving || fileDecoding) return
         image = null
         lastFrame = null
+        frameSaved = false
         modeName = null
         linesDone = 0
         linesTotal = 0
@@ -632,7 +636,8 @@ class DecodeState(val context: Context, val settings: SettingsState) {
             if (bmp != null) image = bmp
             if (r.complete) {
                 status = "解码完成：" + name
-                if (settings.autoSave && bmp != null) {
+                if (settings.autoSave && bmp != null && !frameSaved) {
+                    frameSaved = true
                     try {
                         val label = MediaStoreSaver.saveImage(context, bmp, imageName())
                         status = "已自动保存解码结果：" + label
@@ -640,6 +645,7 @@ class DecodeState(val context: Context, val settings: SettingsState) {
                     }
                 }
             } else {
+                frameSaved = false
                 status = "解码中：" + name
             }
         }
@@ -667,6 +673,7 @@ class DecodeState(val context: Context, val settings: SettingsState) {
         status = "正在解码音频文件…"
         image = null
         lastFrame = null
+        frameSaved = false
         // 与 lockMode() 的规则保持一致：hffax 必须走标准引擎（Robot36 引擎的
         // 解调器认不出 25 ms 传真同步，解出来是黑屏）。
         // 另外：Robot36 引擎在"自动识别"下对 PD 系（20 ms 同步）识别不出、
@@ -832,7 +839,8 @@ class DecodeState(val context: Context, val settings: SettingsState) {
                     linesDone = mode.height
                     linesTotal = mode.height
                     status = "解码完成：" + mode.name
-                    if (settings.autoSave && frame != null) {
+                    if (settings.autoSave && frame != null && !frameSaved) {
+                        frameSaved = true
                         try {
                             val bmp = toBitmap(frame)
                             val label = MediaStoreSaver.saveImage(context, bmp, imageName())
