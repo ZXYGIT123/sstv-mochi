@@ -120,7 +120,7 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
                         modifier = Modifier.weight(1f),
                     ) {
                         MochiIonicon("images")
-                        Text("  选图")
+                        Text("  选择图片")
                     }
                     MochiButton(
                         onClick = {
@@ -136,13 +136,7 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
                         MochiIonicon("camera")
                         Text("  拍照")
                     }
-                    MochiButton(
-                        onClick = { showText = true },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        MochiIonicon("text")
-                        Text("  文字")
-                    }
+
                 }
             }
         }
@@ -184,6 +178,17 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
                         )
                     }
                 }
+            }
+        }
+
+        item {
+            MochiListCard {
+                MochiListRow(
+                    title = "文字转波",
+                    subtitle = "输入一段文字，渲染成图像后发射",
+                    chevron = true,
+                    onClick = { showText = true },
+                )
             }
         }
 
