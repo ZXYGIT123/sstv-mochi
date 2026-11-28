@@ -109,28 +109,37 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
                     Modifier.fillMaxWidth().padding(top = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    MochiButton(onClick = {
-                        picker.launch(
-                            androidx.activity.result.PickVisualMediaRequest(
-                                ActivityResultContracts.PickVisualMedia.ImageOnly
+                    MochiButton(
+                        onClick = {
+                            picker.launch(
+                                androidx.activity.result.PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                                )
                             )
-                        )
-                    }) {
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
                         MochiIonicon("images")
-                        Text("  选择图片")
+                        Text("  选图")
                     }
-                    MochiButton(onClick = {
-                        try {
-                            photoTimestamp = System.currentTimeMillis()
-                            camera.launch(null)
-                        } catch (t: Throwable) {
-                            toast.show("没有可用的相机应用")
-                        }
-                    }) {
+                    MochiButton(
+                        onClick = {
+                            try {
+                                photoTimestamp = System.currentTimeMillis()
+                                camera.launch(null)
+                            } catch (t: Throwable) {
+                                toast.show("没有可用的相机应用")
+                            }
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
                         MochiIonicon("camera")
                         Text("  拍照")
                     }
-                    MochiButton(onClick = { showText = true }) {
+                    MochiButton(
+                        onClick = { showText = true },
+                        modifier = Modifier.weight(1f),
+                    ) {
                         MochiIonicon("text")
                         Text("  文字")
                     }
