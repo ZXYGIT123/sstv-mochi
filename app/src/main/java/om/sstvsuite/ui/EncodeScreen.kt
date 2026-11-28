@@ -52,6 +52,7 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
     var modeExpanded by remember { mutableStateOf(false) }
     var showWatermark by rememberSaveable { mutableStateOf(false) }
     var showOutput by remember { mutableStateOf(false) }
+    var showText by remember { mutableStateOf(false) }
     // 系统媒体选择器（Photo Picker）：Android 13+ 系统自带、体验一致；
     // 老版本由 activity 库自动回退到 OPEN_DOCUMENT 式选择。不需要 READ_MEDIA_IMAGES 权限。
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
@@ -128,6 +129,10 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
                     }) {
                         MochiIonicon("camera")
                         Text("  拍照")
+                    }
+                    MochiButton(onClick = { showText = true }) {
+                        MochiIonicon("text")
+                        Text("  文字")
                     }
                 }
             }
@@ -264,6 +269,10 @@ fun EncodeScreen(state: EncodeState, settings: SettingsState, toast: MochiToastS
     if (showWatermark) {
         WatermarkDialog(settings, state, onDismiss = { showWatermark = false })
     }
+
+    if (showText) {
+        TextCardDialog(state, onDismiss = { showText = false })
+    }
 }
 
 @Composable
@@ -337,3 +346,64 @@ private fun WatermarkDialog(settings: SettingsState, state: EncodeState, onDismi
         )
     }
 }
+
+@Composable
+private fun TextCardDialog(state: EncodeState, onDismiss: () -> Unit) {
+    var title by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var footer by remember { mutableStateOf("") }
+    var inverted by remember { mutableStateOf(false) }
+    val mode = state.mode
+
+    MochiDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = "文字转波",
+        actions = persistentListOf(
+            MochiDialogAction("取消", MochiDialogActionRole.Cancel),
+            MochiDialogAction("生成图像", MochiDialogActionRole.Primary, onClick = {
+                if (body.isNotBlank()) {
+                    state.loadBitmap(
+                        TextCardRenderer.render(
+                            text = body,
+                            width = mode.width,
+                            height = mode.height,
+                            title = title,
+                            footer = footer,
+                            inverted = inverted,
+                        )
+                    )
+                    onDismiss()
+                }
+            }),
+        ),
+    ) {
+        MochiTextField(
+            value = title,
+            onValueChange = { title = it.take(24) },
+            placeholder = "顶部标题（呼号，可留空）",
+            singleLine = true,
+        )
+        MochiTextField(
+            value = body,
+            onValueChange = { body = it.take(400) },
+            placeholder = "要发送的文字。字越少，字越大，对方越容易看清",
+            singleLine = false,
+            maxLines = 6,
+        )
+        MochiTextField(
+            value = footer,
+            onValueChange = { footer = it.take(32) },
+            placeholder = "底部一行（QTH / 时间，可留空）",
+            singleLine = true,
+        )
+        Caption("配色")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            MochiChip("黑底白字", !inverted, { inverted = false })
+            MochiChip("白底黑字", inverted, { inverted = true })
+        }
+        Caption(mode.name + " · " + mode.width + " × " + mode.height + "，正文自动折行、缩放并居中")
+        Caption("生成后可直接开始发射，或保存 WAV 再播")
+    }
+}
+
